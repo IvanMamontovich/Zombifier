@@ -1,0 +1,5 @@
+@echo off
+cd /d "%~dp0"
+echo Downloading whisper.cpp CPU and multilingual small model (about 500 MB).
+powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; $tmp=New-Item -ItemType Directory -Path ('setup-'+[guid]::NewGuid()); Invoke-WebRequest 'https://github.com/ggml-org/whisper.cpp/releases/download/v1.7.6/whisper-bin-x64.zip' -OutFile ($tmp.FullName+'\bin.zip'); Expand-Archive ($tmp.FullName+'\bin.zip') ($tmp.FullName+'\bin'); $exe=Get-ChildItem ($tmp.FullName+'\bin') -Filter whisper-cli.exe -Recurse | Select-Object -First 1; if(!$exe){throw 'Missing whisper-cli'}; curl.exe -fL --retry 2 -o ($tmp.FullName+'\model.bin') 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.bin'; if($LASTEXITCODE -ne 0 -or (Get-Item ($tmp.FullName+'\model.bin')).Length -lt 450000000){throw 'Incomplete download'}; New-Item -ItemType Directory -Force speech | Out-Null; Copy-Item ($exe.DirectoryName+'\*') speech -Recurse -Force; Move-Item ($tmp.FullName+'\model.bin') speech -Force; Write-Host 'Done. Restart Zombifier.'"
+pause

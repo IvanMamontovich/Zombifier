@@ -1,0 +1,7 @@
+src/bin/
+src/obj/
+speech/
+setup-*/
+*.zip
+*.log
+.vs/
